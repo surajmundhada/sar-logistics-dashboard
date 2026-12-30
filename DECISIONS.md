@@ -84,3 +84,7 @@ Suraj requested the official SAR logo and removal of the calendar and snapshot l
 ## Current implementation • supersedes earlier planning status
 
 Suraj chose Codex and removed the header badges. Light-mode filters are bold. The approved nine tables, RLS, sign-in flow, analytics and CRM now have source code. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only. The Python audit is also the importer to avoid a second implementation of decimal and date logic. For this fixed snapshot the server receives a scoped JSON result and the browser computes management aggregates in integer paise. The proposed server aggregation, load tests, management enquiry access and out-of-scope zone summaries are deferred. Sales access uses verified assignments only. The data quality report explicitly ignores interactive filters.
+
+## Dashboard views
+
+Suraj requested a separate Data quality page. Each sidebar link now selects a single view using the existing URL fragments. Overview retains the two-minute summary. Data quality uses the full authorized scope and hides dashboard filters. Returning to the dashboard restores the current filters. Zone and salesperson rankings remember independent choices of revenue or gross profit.

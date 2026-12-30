@@ -55,3 +55,7 @@ Codex applied the schema in Supabase and verified row-level security on all nine
 ## Production browser checks
 
 Suraj approved temporary leadership and sales accounts. The first real browser login failed with “Invalid origin”. The original no-referrer policy could suppress the Origin header on form submissions. Codex switched to same-origin, retained exact server origin validation and tested the redeployed form. Both roles signed in successfully. Leadership matched the five KPIs and Part B reconciliation. Sales displayed one temporarily verified shipment without costs or profit indicators. A synthetic enquiry progressed from New to Quoted, persisted across logout and moved out of follow-ups when marked Won. Codex removed the synthetic row, restored original shipment visibility and deactivated both profiles. The sales session lost access on reload and leadership could no longer open the dashboard. No reviewer credentials were distributed.
+
+## Navigation review
+
+Suraj spotted a cramped ranking button, an unexplained GP label and a data quality report running into sales results. Codex moved the ranking control into the header, spelled out gross profit and split the workspace into linked views. Local Chromium tests covered navigation, filter preservation, both themes and mobile widths. All 48 financial reconciliations passed.
