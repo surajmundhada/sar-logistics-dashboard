@@ -1,0 +1,9 @@
+private/
+tests/
+scripts/
+*.csv
+*.zip
+*.bundle
+.env*
+supabase/
+*.md

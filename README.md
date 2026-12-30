@@ -56,6 +56,10 @@ The sales account can create an enquiry, change its stage and follow-up date, an
 
 AI_LOG.md records the tools, five requests and concrete mistakes. The optional Git bundle preserves local implementation history. Clone it with `git clone history/sar-core.bundle sar-review`. Keep private inputs outside tracked files.
 
+## Future improvement • Sign in with Google
+
+Add Google sign-in through Supabase Auth alongside email and password. Only invited staff with an active profile should gain access. The existing role and assignment checks must still apply. Test account linking, disabled profiles and access revocation before rollout.
+
 ## Local test result
 
 The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. No real Supabase project or external deployment was tested.

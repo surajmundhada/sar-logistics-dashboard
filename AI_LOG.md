@@ -31,7 +31,7 @@ The assistant initially recommended retaining all 20 negative-margin jobs. A row
 
 ## Applicant-led design decisions
 
-Suraj requested private shipment data and explicit access boundaries for each role. He narrowed salesperson access to their own revenue, shipment status, payment information and enquiries because margins reveal internal profitability. He approved four roles and aggregate-only comparisons outside a zonal head’s territory. The planned design uses Supabase Auth, database row policies and field restrictions. Authorization tests are pending.
+Suraj requested private shipment data and explicit access boundaries for each role. He narrowed salesperson access to their own revenue, shipment status, payment information and enquiries because margins reveal internal profitability. He approved four roles and aggregate-only comparisons outside a zonal head’s territory. The implementation uses Supabase Auth, database row policies and field restrictions. Local role tests passed. Hosted authorization tests remain pending.
 
 Suraj also requested a simple, organized implementation with SDLC checkpoints and SOLID principles. DECISIONS.md records the planned workflow. No implementation or test outcome is implied by these decisions.
 
@@ -45,3 +45,5 @@ Suraj requested a collapsible sidebar, clearer charts and distinct KPI cards. Du
 ## Application checks
 
 Local PGlite tests with simulated identities checked permissions, repeated imports and 48 financial controls. Chromium checked the generated dashboard, login and sales screens. Hosted login, real session separation and hosted write persistence remain unverified. Suraj requested bold filters and removal of both header badges.
+
+Suraj requested Google sign-in as a future enhancement. It is documented in the README and is not enabled.
