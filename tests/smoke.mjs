@@ -8,6 +8,7 @@ try{
  for(let i=0;i<40&&!r;i++){await pause(500);r=await fetch(url).catch(()=>null)}
  assert.equal(r.status,200)
  assert.match(r.headers.get('cache-control'),/no-store/)
+ assert.equal(r.headers.get('referrer-policy'),'same-origin')
  const html=await r.text()
  assert.ok(html.includes('Sign in')&&!html.includes('SAR27'))
  assert.equal((await fetch(url+'/ui.js')).status,200)
