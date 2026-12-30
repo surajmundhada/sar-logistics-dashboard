@@ -62,7 +62,7 @@ Add Google sign-in through Supabase Auth alongside email and password. Only invi
 
 ## Local test result
 
-The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. Supabase database totals and registration settings were verified separately. Hosted application testing is pending.
+The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. Supabase database totals and registration settings were verified separately. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only.
 
 ## Part B data quality report
 
@@ -75,3 +75,7 @@ Open Data quality as leadership for the full report or as a manager for the assi
 | Change | −202 | −31,809,760.69 | −1,436,792.44 |
 
 The source comparison includes provisional FX estimates for unresolved dates. The audit removes 30 exact duplicate copies, excludes 115 cancellations and holds 48 date issues, four extreme margins and five extreme costs for review. It retains 15 plausible losses. See DECISIONS.md for thresholds. The local audit writes private/jobs.csv, private/duplicates.csv, private/bridge.csv and private/expected.csv. Keep these files outside Git.
+
+## Production verification
+
+The [hosted sign-in page](https://sar-logistics-dashboard-phi.vercel.app/) requires an active role. Temporary test access has ended. The browser checks covered leadership KPIs, sales scope, CRM persistence, follow-up completion and access revocation. For the remaining checks see RELEASE.md. The exact APP_ORIGIN must match the deployed HTTPS domain. Keep Referrer-Policy set to same-origin so browser form submissions supply their origin.

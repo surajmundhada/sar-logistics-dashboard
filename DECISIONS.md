@@ -1,6 +1,6 @@
 # SAR Logistics · Design decisions
 
-Suraj Mundhada approved decisions 001–011 during planning. The figures below are checks against the supplied shipment CSV. The application and database policies are implemented. Hosted role checks are pending.
+Suraj Mundhada approved decisions 001–011 during planning. The figures below are checks against the supplied shipment CSV. The application and database policies are implemented. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only.
 
 ## Approved rules
 
@@ -34,7 +34,7 @@ Show 15 December 2026 as the fixed reporting date inferred from the data, the la
 
 ## 011 · Approved · Private access and four roles
 
-Suraj chose to limit salespeople to their own revenue, shipment status, payment information and enquiries. Cost or margin information could expose internal pricing. The following is the approved design. Local scope tests passed. Hosted access tests are pending.
+Suraj chose to limit salespeople to their own revenue, shipment status, payment information and enquiries. Cost or margin information could expose internal pricing. The following is the approved design. Local scope tests passed. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only.
 
 | Role | Shipment and analytics access | Enquiries |
 |---|---|---|
@@ -75,7 +75,7 @@ Next.js, Supabase Auth and PostgreSQL. Nine application tables: profiles, zones,
 - Store the booking branch on each shipment. A staff transfer must not rewrite historical branch figures. Verify assignment changes separately from name normalization. The current file has 24 normalized owners, each linked to one branch.
 - Scope queries before aggregation. Use database totals and stable paginated lists. Count distinct jobs for exceptions. Start with indexes for branch/date, salesperson/date, job/issue and enquiry owner/follow-up date. Review actual query plans before adding indexes or summaries.
 - Test realistic larger synthetic datasets with concurrent roles. Compare correctness, import time and report latency. No capacity or speed claim until tested. Never share cached private results across scopes.
-- The dashboard mockup is a design preview. Implementation, live authorization and performance testing remain pending.
+- The dashboard mockup is a design preview. The deployed application supersedes the mockup. Load testing remains pending.
 
 ## Dashboard preview refinements
 
@@ -83,4 +83,4 @@ Suraj requested the official SAR logo and removal of the calendar and snapshot l
 
 ## Current implementation • supersedes earlier planning status
 
-Suraj chose Codex and removed the header badges. Light-mode filters are bold. The approved nine tables, RLS, sign-in flow, analytics and CRM now have source code. Hosted validation remains pending. The Python audit is also the importer to avoid a second implementation of decimal and date logic. For this fixed snapshot the server receives a scoped JSON result and the browser computes management aggregates in integer paise. The proposed server aggregation, load tests, management enquiry access and out-of-scope zone summaries are deferred. Sales access uses verified assignments only. The data quality report explicitly ignores interactive filters.
+Suraj chose Codex and removed the header badges. Light-mode filters are bold. The approved nine tables, RLS, sign-in flow, analytics and CRM now have source code. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only. The Python audit is also the importer to avoid a second implementation of decimal and date logic. For this fixed snapshot the server receives a scoped JSON result and the browser computes management aggregates in integer paise. The proposed server aggregation, load tests, management enquiry access and out-of-scope zone summaries are deferred. Sales access uses verified assignments only. The data quality report explicitly ignores interactive filters.
