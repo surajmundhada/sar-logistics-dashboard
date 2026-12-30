@@ -9,3 +9,4 @@ private/
 __pycache__/
 *.tsbuildinfo
 next-env.d.ts
+!lib/shell.html
