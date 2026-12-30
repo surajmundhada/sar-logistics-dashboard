@@ -2,7 +2,7 @@ import {NextRequest, NextResponse} from 'next/server'
 import {createClient} from '@supabase/supabase-js'
 import {login,page} from '../../lib/render.mjs'
 export const dynamic='force-dynamic'
-const headers={'Cache-Control':'private, no-store','Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
+const headers={'Cache-Control':'private, no-store','Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"}
 function html(body:string,status=200){return new NextResponse(body,{headers,status})}
 function redirect(token='',age=0){
  const res=new NextResponse(null,{status:303,headers:{...headers,location:'/'}})
