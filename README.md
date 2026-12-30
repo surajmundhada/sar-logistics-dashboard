@@ -42,7 +42,7 @@ APP_ORIGIN=http://localhost:3000
 
 ## How to review
 
-Leadership sees all branches. A zonal head or branch manager sees only their own scope. Use six filters, compare branches, switch ranking between revenue and GP and inspect the exception list. Data quality stays fixed to the full authorized scope. It includes example job references, row numbers, actions, reconciliation and branch follow-up. DECISIONS.md explains the ten policies.
+Leadership sees all branches. A zonal head or branch manager sees only their own scope. Use six filters, compare branches, switch ranking between revenue and GP and inspect the exception list. Data quality stays fixed to the full authorized scope. It includes example job references, row numbers, actions, reconciliation and branch follow-up. DECISIONS.md explains the approved policies.
 
 The sales account can create an enquiry, change its stage and follow-up date, and see verified shipments without costs or margin signals. New and Quoted count toward reminders, computed on page load in India time. PostgreSQL stores changes between visits. Enquiries are owner-only, including at the database boundary. Managers cannot read another person's enquiries in this release. Fixed comparison totals outside the assigned zone are deferred.
 
@@ -62,4 +62,16 @@ Add Google sign-in through Supabase Auth alongside email and password. Only invi
 
 ## Local test result
 
-The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. No real Supabase project or external deployment was tested.
+The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. Supabase database totals and registration settings were verified separately. Hosted application testing is pending.
+
+## Part B data quality report
+
+Open Data quality as leadership for the full report or as a manager for the assigned scope. The report shows examples by job and CSV row, the action and reason, and a branch review queue. Counts of findings overlap. The following reconciliation counts each exclusion once.
+
+| Stage | Rows | Revenue in INR | Gross profit in INR |
+| --- | ---: | ---: | ---: |
+| Source including duplicates | 1,530 | 375,674,798.33 | 53,790,317.52 |
+| Eligible | 1,328 | 343,865,037.64 | 52,353,525.08 |
+| Change | −202 | −31,809,760.69 | −1,436,792.44 |
+
+The source comparison includes provisional FX estimates for unresolved dates. The audit removes 30 exact duplicate copies, excludes 115 cancellations and holds 48 date issues, four extreme margins and five extreme costs for review. It retains 15 plausible losses. See DECISIONS.md for thresholds. The local audit writes private/jobs.csv, private/duplicates.csv, private/bridge.csv and private/expected.csv. Keep these files outside Git.

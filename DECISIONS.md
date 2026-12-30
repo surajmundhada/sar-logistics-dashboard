@@ -1,6 +1,6 @@
 # SAR Logistics · Design decisions
 
-Suraj Mundhada approved decisions 001–011 during planning. The figures below are checks against the supplied shipment CSV. Application implementation is pending.
+Suraj Mundhada approved decisions 001–011 during planning. The figures below are checks against the supplied shipment CSV. The application and database policies are implemented. Hosted role checks are pending.
 
 ## Approved rules
 
@@ -34,7 +34,7 @@ Show 15 December 2026 as the fixed reporting date inferred from the data, the la
 
 ## 011 · Approved · Private access and four roles
 
-Suraj chose to limit salespeople to their own revenue, shipment status, payment information and enquiries. Cost or margin information could expose internal pricing. The following is the approved design. Implementation and access tests are pending.
+Suraj chose to limit salespeople to their own revenue, shipment status, payment information and enquiries. Cost or margin information could expose internal pricing. The following is the approved design. Local scope tests passed. Hosted access tests are pending.
 
 | Role | Shipment and analytics access | Enquiries |
 |---|---|---|

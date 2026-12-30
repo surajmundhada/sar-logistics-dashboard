@@ -2,7 +2,7 @@
 
 **AI use during analysis and implementation**
 
-Suraj Mundhada used ChatGPT and Codex for assignment interpretation, Python checks on the shipment CSV, FX research and evaluation of business rules. The assistant ran the calculations. Suraj challenged assumptions and approved the policies in DECISIONS.md. Codex also wrote the application, migration and tests. Claude was not used. No hosted deployment was tested.
+Suraj Mundhada used ChatGPT and Codex for assignment interpretation, Python checks on the shipment CSV, FX research and evaluation of business rules. The assistant ran the calculations. Suraj challenged assumptions and approved the policies in DECISIONS.md. Codex also wrote the application, migration and tests. Claude was not used. The Supabase import was verified. Hosted application tests are pending.
 
 ## Five prompts from the discussion
 
@@ -47,3 +47,7 @@ Suraj requested a collapsible sidebar, clearer charts and distinct KPI cards. Du
 Local PGlite tests with simulated identities checked permissions, repeated imports and 48 financial controls. Chromium checked the generated dashboard, login and sales screens. Hosted login, real session separation and hosted write persistence remain unverified. Suraj requested bold filters and removal of both header badges.
 
 Suraj requested Google sign-in as a future enhancement. It is documented in the README and is not enabled.
+
+## Hosted database verification
+
+Codex applied the schema in Supabase and verified row-level security on all nine tables. The anonymous role lacked table SELECT and dashboard execution privileges. Supabase rejected the full import due to the SQL editor size limit. Codex split it at an existing INSERT boundary after 800 jobs and committed two batches. A fresh query confirmed 1,500 unique jobs, 1,328 eligible jobs, 434 payment intervals and 200 eligible exceptions out of 209 overall. Codex disabled public registration and verified that anonymous sign-in was off. No reviewer credentials were shared.
