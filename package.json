@@ -6,13 +6,27 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "node tests/check.mjs"
+    "test": "node tests/check.mjs",
+    "build": "next build --webpack",
+    "start": "next start",
+    "dev": "next dev"
   },
   "keywords": [],
   "author": "",
-  "type": "commonjs",
+  "type": "module",
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "csv-parse": "^7.0.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
 }

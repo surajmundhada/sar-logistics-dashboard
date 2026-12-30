@@ -74,4 +74,36 @@ await login(1)
 assert.deepEqual(await rows('select * from public.my_shipments()'),[])
 assert.deepEqual(await rows('select * from public.enquiries'),[])
 console.log('PASS owner-only CRM, stage checks, spoof attempts and access revocation')
+await db.exec('reset role')
+await db.exec(readFileSync('supabase/migrations/202612300002_dashboard.sql','utf8'))
+await db.exec('update sar.profiles set active=true')
+for(const [n,count] of [[1,0],[2,0],[3,1],[4,2],[5,3],[6,0]]){
+ await login(n)
+ assert.equal((await rows('select public.dashboard() as jobs'))[0].jobs.length,count)
+}
+console.log('PASS dashboard RPC scope')
+if(process.argv.includes('--snapshot')){
+ await db.exec('reset role; truncate sar.shipments cascade')
+ const sql=readFileSync('private/load.sql','utf8')
+ await db.exec(sql)
+ await db.exec(sql)
+ await login(5)
+ const jobs=(await rows('select public.dashboard() as jobs'))[0].jobs
+ assert.equal(jobs.length,1500)
+ const eligible=jobs.filter(j=>j.ok)
+ assert.equal(eligible.length,1328)
+ const {page,login:form}=await import('../lib/render.mjs')
+ const {writeFileSync}=await import('node:fs')
+ const {parse}=await import('csv-parse/sync')
+ const expected=parse(readFileSync('private/expected.csv'),{bom:true,columns:true})
+ for(const e of expected){
+  const group=eligible.filter(j=>e.group==='total'||({month:j.date.slice(0,7),branch:j.branch,clean_owner:j.raw.owner,clean_zone:j.raw.region,mode:j.raw.mode,direction:j.raw.direction})[e.group]===e.value)
+  assert.equal(group.length,+e.jobs,e.value)
+  for(const [k,c] of [['rev','revenue'],['gp','gp']])assert.equal(group.reduce((a,j)=>a+j[k],0),Math.round(Number(e[c])*100))
+ }
+ console.log('PASS import twice and '+expected.length+' financial reconciliations')
+ for(const [name,html] of Object.entries({lead:page('leadership',jobs),sales:page('sales',[{job:'Demo',revenue:100,status:'Delivered'}],[{customer:'Demo <test>',stage:'New',follow_up:'2026-01-01',contact:'Test',mode:'Air',origin:'ABC',destination:'XYZ',expected_volume:'12 kg'}]),login:form()})){
+  writeFileSync('private/'+name+'.html',html.replace(/<script src="\/(\w+)\.js"><\/script>/g,(_,file)=>'<script>'+readFileSync('public/'+file+'.js','utf8')+'</script>'))
+ }
+}
 await db.close()

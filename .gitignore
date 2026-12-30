@@ -4,3 +4,8 @@ node_modules/
 private/
 *.html
 *.zip
+
+.next/
+__pycache__/
+*.tsbuildinfo
+next-env.d.ts
