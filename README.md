@@ -1,24 +1,61 @@
-# SAR • Private database milestone
+# SAR • Sales and operations
 
-This is an implementation checkpoint for a private Next.js and Supabase project. No dataset, credentials, hosted service or browser app is included.
+Next.js App Router with TypeScript route handlers, server-rendered HTML, browser JavaScript and Supabase Auth/PostgreSQL. Python handles the one-off snapshot. Use a private repository. Never publish private/, the raw source, rendered leadership HTML or login credentials.
 
-## Run locally
+## Local setup
 
-Use Node 22 and run `npm ci` followed by `npm test` from this folder. The test creates an in-memory PostgreSQL instance with PGlite, creates stand-ins for auth.users and auth.uid(), applies the migration and checks synthetic records. It makes no connection to Supabase. Never install the test identities or test auth functions on a host.
+Use Node 24, npm, Python 3.11+ and a fresh Supabase development project. Run the following from the repository root. Put the supplied dataset at private/shipments.csv. The dataset is deliberately excluded from Git.
 
-## Access contract
+```sh
+npm ci
+npm test
+mkdir -p private
+cp scripts/sar-fx-2026-09-to-11.json private/
+(cd private && python3 ../scripts/audit.py && python3 ../scripts/export.py)
+node tests/check.mjs --snapshot
+npm run build
+```
 
-- The private sar schema must remain outside exposed Data API schemas. Provision profiles through a trusted admin process. They start disabled. Verify owner assignments independently before setting owner_verified. Never use a display name or a client-supplied role to grant access.
-- Sales can call public.my_shipments() for their verified job, INR revenue, status and invoice/payment dates. Review eligibility is deliberately absent. They can insert their own public.enquiries without specifying owner or stage, read their own entries and update stage and follow_up. Keep expected_volume as text to preserve units.
-- Managers have scoped SQL read access to shipments, financials and issues. Branch uses the booking branch, zone uses that branch's zone, leadership sees all. No management enquiry access or out-of-zone comparison is enabled in this build. Identity, FX and directory tables are admin-only.
-- Apply only the migration to a fresh private Supabase development project after review. Test PostgREST with real authenticated sessions before release. Use session-bound calls and explicit projections, never a service-role client in the UI. Recheck default privileges and any existing policies. Private tables still need scoped dashboard RPCs. The invoice ageing date is 15 December 2026. CRM reminders should use today's date in Asia/Kolkata and exclude Won and Lost.
+The first test uses synthetic accounts in PGlite. The snapshot test also imports twice, reconciles the controls and renders private HTML fixtures. For optional browser checks install Python Playwright and Chromium, then run `python3 tests/browser.py`. CHROME may point at an existing Chromium executable. These fixtures contain private records. Never host them.
 
-## Next implementation prompt for Claude
+## Hosted configuration
 
-Review the migration and tests before editing. Preserve the access boundaries and write the Next.js application in TypeScript with Supabase Auth. Start with a signed-out redirect and a protected page for one salesperson. Show only the fields returned by my_shipments. Add a persistent enquiry form, stage changes and today/overdue lists. Use server-verified sessions, disable shared caching and test two distinct users. Do not use a service key or publish data. Show me the changes and tests before deployment.
+1. Disable public registration. Apply both SQL migrations in filename order, then run private/load.sql through a trusted SQL connection with stop-on-error enabled. Keep the sar schema outside exposed API schemas. Never apply the test harness to Supabase.
+2. Create separate confirmed reviewer accounts in Auth. Use the actual Auth UUID and explicitly verified salesperson UUID. An admin may run the following statements after replacing the placeholders. Confirm ownership manually before enabling any shipment in the sales view. Do not infer access from normalized names.
 
-Prioritize Parts A and B for the next review. Add scoped management analytics, the private importer and issue examples against the approved decisions. Check 1,328 jobs, INR 343865037.64 revenue, INR 52353525.08 GP, 15.23% margin, 42.97 days and 200 distinct exception jobs. Reconcile all six filter dimensions before release. Keep the offline preview private and never serve its embedded records as application assets.
+```sql
+insert into sar.profiles(uid,role,active) values ('<leadership-auth-uuid>','leadership',true);
+insert into sar.profiles(uid,role,rep,active) values ('<sales-auth-uuid>','sales','<verified-rep-uuid>',true);
+update sar.shipments set owner_verified=true
+where job='<verified-job>' and rep='<verified-rep-uuid>';
+```
 
-## Remaining work
+3. Set server environment variables in .env.local. Use the project URL, its publishable key and the exact app origin without a trailing slash. No service key is needed.
 
-Actual sign-in, full importer, scoped dashboard queries, role-specific pages, report, live reminders, integration and performance tests, private repository sharing and deployment are pending. Review management enquiry visibility and fixed zone comparisons separately. No user records or production policies were changed.
+```text
+SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+APP_ORIGIN=http://localhost:3000
+```
+
+4. Run `npm run dev` and open http://localhost:3000 or use `npm start` after a build. For release use a private Git repository and a Next.js Node host with HTTPS. Set APP_ORIGIN to the final HTTPS origin. Verify the signed-out page, all four roles, two sales users, sign-out, reopening a saved enquiry and direct API restrictions before sharing temporary credentials separately. Revoke reviewer profiles after evaluation.
+
+## How to review
+
+Leadership sees all branches. A zonal head or branch manager sees only their own scope. Use six filters, compare branches, switch ranking between revenue and GP and inspect the exception list. Data quality stays fixed to the full authorized scope. It includes example job references, row numbers, actions, reconciliation and branch follow-up. DECISIONS.md explains the ten policies.
+
+The sales account can create an enquiry, change its stage and follow-up date, and see verified shipments without costs or margin signals. New and Quoted count toward reminders, computed on page load in India time. PostgreSQL stores changes between visits. Enquiries are owner-only, including at the database boundary. Managers cannot read another person's enquiries in this release. Fixed comparison totals outside the assigned zone are deferred.
+
+## Decisions and limits
+
+- Use the frozen historical FBIL snapshot for reproducibility. Reconciliation estimates unresolved FX using day-first dates. Such jobs stay out of KPIs. Revenue is recorded value, not cash received. Over 60 days uses invoice age on 15 December 2026. The source has no contractual due dates.
+- The application verifies the access token server-side, uses a session-specific client and checks write origins. The HTTP-only cookie expires with the access token. Signing out clears the local cookie. Re-login is required at expiry. RLS and explicit projections protect the data independently of UI controls.
+- The importer targets only this snapshot. It validates rows, batches SQL in a transaction and ignores existing keys on identical reruns. It is not a correction or incremental sync mechanism. Use a fresh project for a changed snapshot.
+- The dashboard sends authorized management jobs in one payload. CRM reads use the configured PostgREST row limit. At larger volumes move aggregation to SQL, paginate details, add audited correction staging, benchmark queries and test concurrent updates.
+- With another week add hosted integration tests, session refresh and revocation, login throttling, CSP nonces, audit logs and role-specific reporting approved by the data owner. Verify logo use before public release. The full data must never appear in static assets.
+
+AI_LOG.md records the tools, five requests and concrete mistakes. The optional Git bundle preserves local implementation history. Clone it with `git clone history/sar-core.bundle sar-review`. Keep private inputs outside tracked files.
+
+## Local test result
+
+The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. No real Supabase project or external deployment was tested.
