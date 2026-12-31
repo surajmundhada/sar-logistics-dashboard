@@ -1,27 +1,93 @@
-# SAR • Sales and operations
+# SAR Logistics | Sales, operations and enquiries
 
-Next.js App Router with TypeScript route handlers, server-rendered HTML, browser JavaScript and Supabase Auth/PostgreSQL. Python handles the one-off snapshot. Use a private repository. Never publish private/, the raw source, rendered leadership HTML or login credentials.
+**Suraj Mundhada** · AI Product Engineer Intern take-home assignment
 
-## Local setup
+[Open the dashboard](https://sar-logistics-dashboard-phi.vercel.app/) · [Data decisions](DECISIONS.md) · [AI usage log](AI_LOG.md) · [Release checklist](RELEASE.md)
 
-Use Node 24, npm, Python 3.11+ and a fresh Supabase development project. Run the following from the repository root. Put the supplied dataset at private/shipments.csv. The dataset is deliberately excluded from Git.
+The dashboard helps a zonal head answer three questions before a weekly review. How profitable were shipments? Which branches need attention? Which figures still need confirmation? Salespeople have a separate workspace for enquiries and follow-ups.
+
+## Two-minute walkthrough
+
+Sign in with the appropriate reviewer account. Credentials are shared privately. Use separate browser profiles or sign out when switching roles.
+
+| View | What to try |
+| --- | --- |
+| [Overview](https://sar-logistics-dashboard-phi.vercel.app/#overview) | With leadership access, choose September. The job count falls from 1,328 to 480. Reset to see all three months. |
+| Performance and Branches | Compare zones by revenue, switch to gross profit, then check branch margins and payment times. |
+| Salespeople | Rank by gross profit to see whether the revenue leaders also contribute the most profit. |
+| Exceptions | Inspect 200 distinct jobs. A shipment can have multiple flags, so category counts overlap. |
+| [Data quality](https://sar-logistics-dashboard-phi.vercel.app/#data) | Trace totals back to source rows and see which records need branch confirmation. This page covers the full authorized scope regardless of dashboard filters. |
+| Sales workspace | With sales access, create a sample enquiry due today. Move it to **Quoted**, sign out and return. Mark it **Won** to clear the reminder. |
+
+## What the numbers mean
+
+**September–November 2026** · All zones · INR · Invoice age measured on **15 December 2026**
+
+| Revenue | Gross profit (GP) | Gross margin | Eligible jobs | Average payment time |
+| ---: | ---: | ---: | ---: | ---: |
+| ₹34.39 Cr | ₹5.24 Cr | 15.23% | 1,328 | 42.97 days |
+
+GP equals revenue minus cost. Gross margin divides total GP by total revenue. The payment average uses 18,650 calendar days across 434 paid invoices.
+
+**The first follow-up is collections.** 171 jobs have an invoice over 60 days old and no recorded payment. They account for ₹4.64 Cr of recorded revenue. The file has no outstanding balances or payment terms, so finance needs to verify what is actually owed.
+
+| Cleaning stage | Rows | Revenue (INR) | Gross profit (INR) |
+| --- | ---: | ---: | ---: |
+| Source, including duplicates | 1,530 | 37,56,74,798.33 | 5,37,90,317.52 |
+| Eligible for reporting | 1,328 | 34,38,65,037.64 | 5,23,53,525.08 |
+| Change | −202 | −3,18,09,760.69 | −14,36,792.44 |
+
+The 202 removals from the KPI calculation comprise 30 duplicate copies, 115 cancellations, 48 date holds, four extreme margins and five extreme costs. The source comparison includes provisional currency conversions for unresolved dates.
+
+I kept 15 plausible losses and 18 delivered jobs without invoice dates visible to operations. Removing these would hide pricing or billing problems. The [decision record](DECISIONS.md) explains the thresholds, booking-date exchange rates and exceptions.
+
+## Access and architecture
+
+Supabase Auth identifies the user. Next.js verifies the session and queries PostgreSQL with that user's credentials. Database policies and functions restrict rows and fields before they reach the browser.
+
+| Role | Shipment visibility | Enquiries |
+| --- | --- | --- |
+| Leadership | All zones and financial metrics | None |
+| Zonal head | Assigned zone only | None |
+| Branch manager | Assigned branch only | None |
+| Salesperson | Verified own jobs, revenue, shipment status, invoice and payment dates | Own records only |
+
+A salesperson can use the CRM even if no shipments have been verified for them. Name matching is useful for reporting but cannot establish ownership. Sales responses omit cost, GP and margin fields.
+
+The CRM stores enquiries in PostgreSQL. **New** and **Quoted** records appear in follow-ups when due today or overdue, using the current date in India. **Won** and **Lost** close the reminder. The historical dashboard date never controls live reminders.
+
+## Run locally
+
+Use Node.js 24, npm, Python 3.11+ and a fresh Supabase development project. Run commands from the repository root.
+
+### 1. Check permissions without shipment data
 
 ```sh
 npm ci
 npm test
+```
+
+This runs the database tests in PGlite with synthetic users. No Supabase credentials are required for this step.
+
+### 2. Reproduce the assignment snapshot
+
+Save the supplied CSV as `private/shipments.csv`. Keep the CSV, generated SQL, HTML fixtures and credentials outside Git.
+
+```sh
 mkdir -p private
 cp scripts/sar-fx-2026-09-to-11.json private/
 (cd private && python3 ../scripts/audit.py && python3 ../scripts/export.py)
 node tests/check.mjs --snapshot
-npm run build
+python3 scripts/release.py
 ```
 
-The first test uses synthetic accounts in PGlite. The snapshot test also imports twice, reconciles the controls and renders private HTML fixtures. For optional browser checks install Python Playwright and Chromium, then run `python3 tests/browser.py`. CHROME may point at an existing Chromium executable. These fixtures contain private records. Never host them.
+The snapshot test imports twice and checks 48 financial comparisons. The importer targets this fixed dataset. Use a fresh database for a changed snapshot.
 
-## Hosted configuration
+### 3. Configure Supabase and start the app
 
-1. Disable public registration. Apply both SQL migrations in filename order, then run private/load.sql through a trusted SQL connection with stop-on-error enabled. Keep the sar schema outside exposed API schemas. Never apply the test harness to Supabase.
-2. Create separate confirmed reviewer accounts in Auth. Use the actual Auth UUID and explicitly verified salesperson UUID. An admin may run the following statements after replacing the placeholders. Confirm ownership manually before enabling any shipment in the sales view. Do not infer access from normalized names.
+Disable public sign-ups and keep the `sar` schema outside the exposed API schemas. In a fresh project, run `01-schema.sql`, `02-snapshot.sql` and `03-check.sql` from `private/setup/` in order. These files already include the migrations and import. Compare the result with the totals above.
+
+Create confirmed Auth accounts. Replace the placeholders below with the Auth user IDs and a verified salesperson ID. Only run the shipment update after confirming the assignment.
 
 ```sql
 insert into sar.profiles(uid,role,active) values ('<leadership-auth-uuid>','leadership',true);
@@ -30,7 +96,7 @@ update sar.shipments set owner_verified=true
 where job='<verified-job>' and rep='<verified-rep-uuid>';
 ```
 
-3. Set server environment variables in .env.local. Use the project URL, its publishable key and the exact app origin without a trailing slash. No service key is needed.
+Set these values in `.env.local`. Use the publishable key and the exact origin without a trailing slash.
 
 ```text
 SUPABASE_URL=https://YOUR_PROJECT.supabase.co
@@ -38,44 +104,24 @@ SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 APP_ORIGIN=http://localhost:3000
 ```
 
-4. Run `npm run dev` and open http://localhost:3000 or use `npm start` after a build. For release use a private Git repository and a Next.js Node host with HTTPS. Set APP_ORIGIN to the final HTTPS origin. Verify the signed-out page, all four roles, two sales users, sign-out, reopening a saved enquiry and direct API restrictions before sharing temporary credentials separately. Revoke reviewer profiles after evaluation.
+Run `npm run dev` and open [localhost:3000](http://localhost:3000). For deployment, set `APP_ORIGIN` to the HTTPS site origin. See the [release checklist](RELEASE.md).
 
-## How to review
+### 4. Verify the build and interface
 
-Leadership sees all branches. A zonal head or branch manager sees only their own scope. Use six filters, compare branches, switch ranking between revenue and GP and inspect the exception list. Data quality stays fixed to the full authorized scope. It includes example job references, row numbers, actions, reconciliation and branch follow-up. DECISIONS.md explains the approved policies.
+```sh
+npm run build
+node tests/smoke.mjs
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 tests/browser.py
+```
 
-The sales account can create an enquiry, change its stage and follow-up date, and see verified shipments without costs or margin signals. New and Quoted count toward reminders, computed on page load in India time. PostgreSQL stores changes between visits. Enquiries are owner-only, including at the database boundary. Managers cannot read another person's enquiries in this release. Fixed comparison totals outside the assigned zone are deferred.
+The smoke test starts a local production server. Browser tests use the private fixtures from step 2. Set `CHROME` to use an existing Chromium executable.
 
-## Decisions and limits
+Hosted checks covered leadership totals, sales field restrictions, enquiry persistence and access revocation. Zone, branch and two-salesperson isolation were tested locally.
 
-- Use the frozen historical FBIL snapshot for reproducibility. Reconciliation estimates unresolved FX using day-first dates. Such jobs stay out of KPIs. Revenue is recorded value, not cash received. Over 60 days uses invoice age on 15 December 2026. The source has no contractual due dates.
-- The application verifies the access token server-side, uses a session-specific client and checks write origins. The HTTP-only cookie expires with the access token. Signing out clears the local cookie. Re-login is required at expiry. RLS and explicit projections protect the data independently of UI controls.
-- The importer targets only this snapshot. It validates rows, batches SQL in a transaction and ignores existing keys on identical reruns. It is not a correction or incremental sync mechanism. Use a fresh project for a changed snapshot.
-- The dashboard sends authorized management jobs in one payload. CRM reads use the configured PostgREST row limit. At larger volumes move aggregation to SQL, paginate details, add audited correction staging, benchmark queries and test concurrent updates.
-- With another week add hosted integration tests, session refresh and revocation, login throttling, CSP nonces, audit logs and role-specific reporting approved by the data owner. Verify logo use before public release. The full data must never appear in static assets.
+## What I would do with another week
 
-AI_LOG.md records the tools, five requests and concrete mistakes. The optional Git bundle preserves local implementation history. Clone it with `git clone history/sar-core.bundle sar-review`. Keep private inputs outside tracked files.
-
-## Future improvement • Sign in with Google
-
-Add Google sign-in through Supabase Auth alongside email and password. Only invited staff with an active profile should gain access. The existing role and assignment checks must still apply. Test account linking, disabled profiles and access revocation before rollout.
-
-## Local test result
-
-The production build passed. After building, run `node tests/smoke.mjs` to repeat signed-out HTTP checks on loopback. Local checks passed for private file isolation, unauthorized writes, database role boundaries, repeated import and 48 financial comparisons. Desktop and mobile rendering checks passed on generated fixtures. Supabase database totals and registration settings were verified separately. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only.
-
-## Part B data quality report
-
-Open Data quality as leadership for the full report or as a manager for the assigned scope. The report shows examples by job and CSV row, the action and reason, and a branch review queue. Counts of findings overlap. The following reconciliation counts each exclusion once.
-
-| Stage | Rows | Revenue in INR | Gross profit in INR |
-| --- | ---: | ---: | ---: |
-| Source including duplicates | 1,530 | 375,674,798.33 | 53,790,317.52 |
-| Eligible | 1,328 | 343,865,037.64 | 52,353,525.08 |
-| Change | −202 | −31,809,760.69 | −1,436,792.44 |
-
-The source comparison includes provisional FX estimates for unresolved dates. The audit removes 30 exact duplicate copies, excludes 115 cancellations and holds 48 date issues, four extreme margins and five extreme costs for review. It retains 15 plausible losses. See DECISIONS.md for thresholds. The local audit writes private/jobs.csv, private/duplicates.csv, private/bridge.csv and private/expected.csv. Keep these files outside Git.
-
-## Production verification
-
-The [hosted sign-in page](https://sar-logistics-dashboard-phi.vercel.app/) requires an active role. Temporary test access has ended. The browser checks covered leadership KPIs, sales scope, CRM persistence, follow-up completion and access revocation. For the remaining checks see RELEASE.md. The exact APP_ORIGIN must match the deployed HTTPS domain. Keep Referrer-Policy set to same-origin so browser form submissions supply their origin.
+1. Add hosted tests for cross-zone access and two salespeople, plus session refresh, revocation and login throttling. Keep active-profile checks if Google sign-in is added.
+2. Give branches a correction workflow with an audit trail. Recalculate only after finance confirms disputed amounts.
+3. Move aggregation into SQL and paginate shipment and enquiry lists. The current browser receives one authorized management snapshot and CRM reads depend on the configured API row limit. Benchmark both paths with a larger dataset.

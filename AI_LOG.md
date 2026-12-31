@@ -1,61 +1,65 @@
-# AI usage log · SAR Logistics
+# AI usage log
 
-**AI use during analysis and implementation**
+**Suraj Mundhada** · [SAR Logistics dashboard and enquiry tracker](README.md)
 
-Suraj Mundhada used ChatGPT and Codex for assignment interpretation, Python checks on the shipment CSV, FX research and evaluation of business rules. The assistant ran the calculations. Suraj challenged assumptions and approved the policies in DECISIONS.md. Codex also wrote the application, migration and tests. Claude was not used. The Supabase import was verified. Hosted leadership and sales checks passed. Zone, branch and two-salesperson isolation were tested locally only.
+I used ChatGPT for analysis and Codex to write the application, database migrations, importer, tests and documentation. I did not use Claude. I chose the reporting rules and access boundaries, questioned the proposed treatment of ambiguous records and reviewed the interface. Codex ran the calculations and automated checks.
 
-## Five prompts from the discussion
+## Five prompts that shaped the result
 
-The quotes preserve the original wording. Each is followed by its context and outcome.
+These are excerpts from my messages, with the original wording preserved.
 
-1. **Currency conversion** — “why dont we use current rates or currency exchange rates for usd and aed”  
-   Suraj questioned placeholder FX rates. After comparing current and historical rates, he chose booking-date reference rates to keep historical results reproducible.
-2. **Duplicate handling** — “if we have a duplicate job its mostly an accident so i think we should delete them if everything like each column is same”  
-   Suraj defined equality across all 16 columns. This removed 30 extra copies without altering the source.
-3. **Auditability** — “why mark date as missing i would say let be date but mark for review make a column and add yes there and which are not marked for review of that only we would do total”  
-   Suraj proposed retaining original values, a review flag and a separate population for primary KPIs. The discussion later distinguished unreliable data from operational exceptions.
-4. **Implementation** — “nah bro you write the code and all i dont wanna use claude nor do i have it”  
-   Codex implemented the Next.js routes, scoped Supabase queries, importer, report and CRM. The first production build rejected the generic object for enquiry creation. Explicit fields fixed the type error.
-5. **Profitability** — “explain this in detail so we incurred loss here right so we could make a additional column of loss/profit in a particular but why would we do a loss make a trade in loss?”  
-   Suraj proposed a per-job profit/loss field and questioned the business explanation. The follow-up analysis separated plausible negative margins from extreme cost anomalies.
+### 1. Exchange rates
 
-## Two AI errors and how they surfaced
+> why dont we use current rates or currency exchange rates for usd and aed
 
-### 1. The first date parser assumed day-first input throughout
+I wanted a defensible INR conversion. Using today's exchange rate would make the same shipment change value on each rerun. I chose the booking date as a consistent assumption. The importer uses a saved set of historical FBIL rates via Frankfurter, falls back to the latest prior publication and rounds revenue and cost separately to paise. Unresolved booking dates stay outside the headline totals.
 
-The assistant's initial Python check failed on `09/19/2026`. The parser treated 19 as a month. The failure exposed mixed formats. The revised approach evaluates both calendar interpretations, records the inference and keeps unresolved dates for review. One test case is `09/10/2026` on SAR26230, where a 16 September invoice supports 10 September over 9 October.
+### 2. Duplicates
 
-### 2. The first loss recommendation treated all 20 losses alike
+> if we have a duplicate job its mostly an accident so i think we should delete them if everything like each column is same
 
-The assistant initially recommended retaining all 20 negative-margin jobs. A row-level calculation requested by Suraj showed five costs accounting for ₹1,03,78,600 of ₹1,10,70,310 in recorded losses. The five margins were below −660%. The cost distribution independently flagged the same five. The revised policy preserves the amounts, routes five to verification and retains 15 losses in primary KPIs. Dividing by ten was a diagnostic experiment only.
+I asked for a comparison across all 16 source fields before any normalization. This removed 30 extra copies from the calculation and left 1,500 jobs. Keeping the original CSV makes it possible to trace each decision back to its source row.
 
-## Applicant-led design decisions
+### 3. Ambiguous dates
 
-Suraj requested private shipment data and explicit access boundaries for each role. He narrowed salesperson access to their own revenue, shipment status, payment information and enquiries because margins reveal internal profitability. He approved four roles and aggregate-only comparisons outside a zonal head’s territory. The implementation uses Supabase Auth, database row policies and field restrictions. Local role tests passed. The hosted checks below cover leadership and sales.
+> why mark date as missing i would say let be date but mark for review make a column and add yes there and which are not marked for review of that only we would do total
 
-Suraj also requested a simple, organized implementation with SDLC checkpoints and SOLID principles. DECISIONS.md records the planned workflow. No implementation or test outcome is implied by these decisions.
+I wanted a branch to see exactly what had been entered. We kept the original date, recorded the interpretation and added a review reason. After cancellations, 41 unresolved dates and seven chronology conflicts stayed out of the KPIs.
 
-Suraj approved the nine-table schema and asked how it would scale. The assistant proposed repeatable imports, scoped database aggregation, pagination and performance checks. A private two-page leadership mockup uses the audited aggregate figures. No live database or load test was involved.
+### 4. Loss-making jobs
 
-## Leadership preview check
+> explain this in detail so we incurred loss here right so we could make a additional column of loss/profit in a particular but why would we do a loss make a trade in loss?
 
-Suraj requested a collapsible sidebar, clearer charts and distinct KPI cards. During browser review, the assistant caught a display error. Floating point formatting showed ₹41,10,500 as ₹41.10 L. The preview now rounds from integer paise before formatting and the browser test checked ₹41.11 L. The 47 single-filter benchmark comparisons passed. This is a local design prototype without authentication.
+This question led to a job-level check of all 20 losses. I wanted the dashboard to distinguish a business loss from a possible entry error. The investigation below changed which jobs contributed to gross profit.
 
+### 5. Sales access
 
-## Application checks
+> keep it to revenue, shipment status, payment info and enquiries as i dont think they should be aware of profit margins
 
-Local PGlite tests with simulated identities checked permissions, repeated imports and 48 financial controls. Chromium checked the generated dashboard, login and sales screens. See the production checks below for subsequent live testing. Suraj requested bold filters and removal of both header badges.
+I chose to protect profitability at the database boundary. The sales query returns a verified job reference, revenue, status, invoice date and payment date. Enquiries are restricted to their owner. We checked the fields returned to sales and tested that one salesperson could not access another's enquiries locally.
 
-Suraj requested Google sign-in as a future enhancement. It is documented in the README and is not enabled.
+## Where the AI got it wrong
 
-## Hosted database verification
+### The first parser assumed day-first dates
 
-Codex applied the schema in Supabase and verified row-level security on all nine tables. The anonymous role lacked table SELECT and dashboard execution privileges. Supabase rejected the full import due to the SQL editor size limit. Codex split it at an existing INSERT boundary after 800 jobs and committed two batches. A fresh query confirmed 1,500 unique jobs, 1,328 eligible jobs, 434 payment intervals and 200 eligible exceptions out of 209 overall. Codex disabled public registration and verified that anonymous sign-in was off. No reviewer credentials were shared.
+**What exposed it.** The initial Python check failed on `09/19/2026` because it treated 19 as a month. Simply reversing every date would still leave values such as `09/10/2026` ambiguous.
 
-## Production browser checks
+**What changed.** The audit checks both interpretations against the reporting period and invoice order. For job `SAR26230`, the 16 September invoice supports 10 September over 9 October. If neither rule settles the date, the job goes to the branch for review.
 
-Suraj approved temporary leadership and sales accounts. The first real browser login failed with “Invalid origin”. The original no-referrer policy could suppress the Origin header on form submissions. Codex switched to same-origin, retained exact server origin validation and tested the redeployed form. Both roles signed in successfully. Leadership matched the five KPIs and Part B reconciliation. Sales displayed one temporarily verified shipment without costs or profit indicators. A synthetic enquiry progressed from New to Quoted, persisted across logout and moved out of follow-ups when marked Won. Codex removed the synthetic row, restored original shipment visibility and deactivated both profiles. The sales session lost access on reload and leadership could no longer open the dashboard. No reviewer credentials were distributed.
+### The initial recommendation kept all 20 losses
 
-## Navigation review
+**What exposed it.** The row-level check showed that five jobs accounted for ₹1,03,78,600 of ₹1,10,70,310 in losses. Each had a margin below −660%. The cost distribution independently flagged the same five.
 
-Suraj spotted a cramped ranking button, an unexplained GP label and a data quality report running into sales results. Codex moved the ranking control into the header, spelled out gross profit and split the workspace into linked views. Local Chromium tests covered navigation, filter preservation, both themes and mobile widths. All 48 financial reconciliations passed.
+**What changed.** I approved a rule requiring both unusually high cost and a margin below −100%. The audit preserves the original amounts and holds those five jobs for confirmation. It retains 15 losses totalling ₹6,91,710. A possible decimal error was investigated, but no amount was silently rescaled.
+
+### A security header broke sign-in
+
+**What exposed it.** The build passed, but a real browser login returned `Invalid origin`. The initial `no-referrer` policy could suppress the origin required by the form handler.
+
+**What changed.** Codex changed the policy to `same-origin` and kept the server's exact origin check. Hosted leadership and sales logins then succeeded. A test enquiry persisted across sign-out, disappeared from follow-ups when marked Won and was removed after testing.
+
+## Verification
+
+The [snapshot checks](tests/check.mjs) imported the data twice and passed 48 financial comparisons. [Browser tests](tests/browser.py) covered the five KPIs, separate report view, ranking controls, filter preservation and mobile layout. Hosted checks covered leadership and sales. Zone, branch and two-salesperson isolation were checked locally.
+
+[Reporting rules and trade-offs](DECISIONS.md) · [Reproduce the results](README.md#run-locally)
