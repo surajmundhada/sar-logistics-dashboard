@@ -5,8 +5,12 @@ const url='http://127.0.0.1:3389'
 const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3389'],{stdio:'inherit',env:{...process.env,APP_ORIGIN:url}})
 try{
  let r
- for(let i=0;i<40&&!r;i++){await pause(500);r=await fetch(url).catch(()=>null)}
+ for(let i=0;i<40&&!r;i++){await pause(500);r=await fetch(url+'/?signin=1').catch(()=>null)}
  assert.equal(r.status,200)
+ const review=await fetch(url)
+ assert.equal(review.url,url+'/review.html')
+ assert.match(await review.text(),/Names and job IDs masked/)
+ assert.match(await (await fetch(url+'/enquiries.html')).text(),/CRM sandbox/)
  assert.match(r.headers.get('cache-control'),/no-store/)
  assert.equal(r.headers.get('referrer-policy'),'same-origin')
  const html=await r.text()
