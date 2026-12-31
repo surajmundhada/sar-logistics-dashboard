@@ -91,3 +91,9 @@ The build passed, but the first live browser login returned `Invalid origin`. Th
 ## What I would do differently
 
 Next time I would define expected outcomes for three cases before asking AI to write code — a date that parses two ways, a genuine loss and an unusually high cost. Each forces a decision about what a manager should see and what a branch still needs to confirm.
+
+## Public review and access control
+
+When the reviewer asked for a public link and repository, I wanted to keep the original commit history and role checks. Codex helped separate the two access paths. An early synthetic demo had different totals, which would have made it hard to assess the cleaning decisions. The final export uses the fictional assignment figures and replaces names and job IDs. The CRM sandbox keeps sample changes in browser storage.
+
+**Trade-off.** A visitor can inspect the exported amounts and dates. Aliases help presentation but cannot guarantee anonymity. Real shipment data would require a different release decision. Staff sessions still use Supabase and database role checks.

@@ -8,16 +8,18 @@ The dashboard helps a zonal head answer three questions before a weekly review. 
 
 ## Two-minute walkthrough
 
-Sign in with the appropriate reviewer account. Credentials are shared privately. Use separate browser profiles or sign out when switching roles.
+**No account needed.** [Open the report](https://sar-logistics-dashboard-phi.vercel.app/review.html) or [try the CRM](https://sar-logistics-dashboard-phi.vercel.app/enquiries.html). The report uses the fictional assessment figures with aliases for customers, salespeople and jobs. The CRM uses separate sample records. Enter fictional details only. Changes persist in this browser.
+
+[Staff sign-in](https://sar-logistics-dashboard-phi.vercel.app/?signin=1) opens the database-backed workspace for provisioned accounts. The role rules below apply there. The public report is a static export with inspectable job-level financial data. It is suitable only for this fictional exercise.
 
 | View | What to try |
 | --- | --- |
-| [Overview](https://sar-logistics-dashboard-phi.vercel.app/#overview) | With leadership access, choose September. The job count falls from 1,328 to 480. Reset to see all three months. |
+| [Overview](https://sar-logistics-dashboard-phi.vercel.app/review.html#overview) | Choose September. The job count falls from 1,328 to 480. Reset to see all three months. |
 | Performance and Branches | Compare zones by revenue, switch to gross profit, then check branch margins and payment times. |
 | Salespeople | Rank by gross profit to see whether the revenue leaders also contribute the most profit. |
 | Exceptions | Inspect 200 distinct jobs. A shipment can have multiple flags, so category counts overlap. |
-| [Data quality](https://sar-logistics-dashboard-phi.vercel.app/#data) | Trace totals back to source rows and see which records need branch confirmation. This page covers the full authorized scope regardless of dashboard filters. |
-| Sales workspace | With sales access, create a sample enquiry due today. Move it to **Quoted**, sign out and return. Mark it **Won** to clear the reminder. |
+| [Data quality](https://sar-logistics-dashboard-phi.vercel.app/review.html#data) | Trace totals back to source rows and see which records need branch confirmation. This page covers the full authorized scope regardless of dashboard filters. |
+| Sales workspace | In the sandbox, create a sample enquiry due today. Move it to **Quoted**, refresh the page. Mark it **Won** to clear the reminder. |
 
 ## What the numbers mean
 
@@ -54,7 +56,7 @@ Supabase Auth identifies the user. Next.js verifies the session and queries Post
 
 A salesperson can use the CRM even if no shipments have been verified for them. Name matching is useful for reporting but cannot establish ownership. Sales responses omit cost, GP and margin fields.
 
-The CRM stores enquiries in PostgreSQL. **New** and **Quoted** records appear in follow-ups when due today or overdue, using the current date in India. **Won** and **Lost** close the reminder. The historical dashboard date never controls live reminders.
+The signed-in CRM stores enquiries in PostgreSQL. **New** and **Quoted** records appear in follow-ups when due today or overdue, using the current date in India. **Won** and **Lost** close the reminder. The historical dashboard date never controls live reminders.
 
 ## Run locally
 
@@ -80,6 +82,8 @@ cp scripts/sar-fx-2026-09-to-11.json private/
 node tests/check.mjs --snapshot
 python3 scripts/release.py
 ```
+
+To regenerate the public report after running the snapshot test, use `python3 build-review.py`. It checks totals and replaces identifiers before writing the two public pages. Only run this export for the approved fictional dataset. Never publish a production export.
 
 The snapshot test imports twice and checks 48 financial comparisons. The importer targets this fixed dataset. Use a fresh database for a changed snapshot.
 
